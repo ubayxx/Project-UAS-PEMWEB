@@ -51,4 +51,23 @@ class RegistrationTest extends TestCase
         $response->assertSessionHasErrors('password');
         $this->assertGuest();
     }
+
+    public function test_registration_shows_clear_username_and_password_confirmation_errors(): void
+    {
+        $response = $this->from('/register')->post('/register', [
+            'name' => 'Test User',
+            'username' => 'test#user',
+            'email' => 'test@example.com',
+            'phone' => '081234567890',
+            'password' => 'password123',
+            'password_confirmation' => 'different123',
+        ]);
+
+        $response->assertSessionHasErrors([
+            'username' => 'Username hanya boleh berisi huruf, angka, tanda hubung (-), dan garis bawah (_). Jangan gunakan #.',
+            'password' => 'Konfirmasi kata sandi tidak sama.',
+        ]);
+        $this->assertGuest();
+        $this->assertDatabaseCount('users', 0);
+    }
 }

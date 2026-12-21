@@ -39,6 +39,19 @@ class LoginRequest extends FormRequest
     }
 
     /**
+     * Get the validation messages for the request.
+     *
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'login.required' => 'Masukkan username atau email.',
+            'password.required' => 'Masukkan kata sandi.',
+        ];
+    }
+
+    /**
      * Attempt to authenticate the request's credentials.
      *
      * @throws ValidationException
@@ -54,7 +67,7 @@ class LoginRequest extends FormRequest
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
-                'login' => trans('auth.failed'),
+                'login' => 'Username, email, atau kata sandi tidak cocok.',
             ]);
         }
 
@@ -77,10 +90,7 @@ class LoginRequest extends FormRequest
         $seconds = RateLimiter::availableIn($this->throttleKey());
 
         throw ValidationException::withMessages([
-            'login' => trans('auth.throttle', [
-                'seconds' => $seconds,
-                'minutes' => ceil($seconds / 60),
-            ]),
+            'login' => 'Terlalu banyak percobaan masuk. Coba lagi dalam '.$seconds.' detik.',
         ]);
     }
 

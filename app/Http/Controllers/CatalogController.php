@@ -15,6 +15,7 @@ class CatalogController extends Controller
         return view('welcome', [
             'categories' => Category::withCount('items')->orderBy('id')->take(5)->get(),
             'popularItems' => Item::with('category')->withAvailability()->withCount('rentals')
+                ->withAvg('reviews', 'rating')->withCount('reviews')
                 ->orderByDesc('rentals_count')->orderBy('id')->take(4)->get(),
         ]);
     }
@@ -26,7 +27,7 @@ class CatalogController extends Controller
             'category' => ['nullable', 'string', 'max:255'],
         ]);
 
-        $items = Item::with('category')->withAvailability()
+        $items = Item::with('category')->withAvailability()->withAvg('reviews', 'rating')->withCount('reviews')
             ->when($filters['q'] ?? null, function (Builder $query, string $search): void {
                 $query->where(function (Builder $query) use ($search): void {
                     $query->where('name', 'like', '%'.$search.'%')
@@ -47,7 +48,12 @@ class CatalogController extends Controller
 
     public function show(Item $item): View
     {
-        $item->load('category');
+        $item->load([
+            'category',
+            'reviews' => fn ($query) => $query->with('rental.user')->latest()->limit(10),
+        ]);
+        $item->loadAvg('reviews', 'rating');
+        $item->loadCount('reviews');
         $item->loadSum(['rentals as reserved_quantity' => function (Builder $query): void {
             $query->whereIn('status', ['pending', 'approved', 'rented'])
                 ->whereDate('start_date', '<=', today())->whereDate('end_date', '>=', today());

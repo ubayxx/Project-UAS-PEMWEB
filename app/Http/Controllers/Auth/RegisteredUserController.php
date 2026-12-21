@@ -37,6 +37,14 @@ class RegisteredUserController extends Controller
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'phone' => ['required', 'string', 'max:30'],
             'password' => ['required', 'confirmed', Rules\Password::min(8)],
+        ], [
+            'username.alpha_dash' => 'Username hanya boleh berisi huruf, angka, tanda hubung (-), dan garis bawah (_). Jangan gunakan #.',
+            'username.lowercase' => 'Username harus menggunakan huruf kecil.',
+            'username.unique' => 'Username ini sudah digunakan. Pilih username lain.',
+            'email.email' => 'Masukkan alamat email yang valid.',
+            'email.unique' => 'Email ini sudah terdaftar.',
+            'password.confirmed' => 'Konfirmasi kata sandi tidak sama.',
+            'password.min' => 'Kata sandi harus terdiri dari minimal :min karakter.',
         ]);
 
         try {
