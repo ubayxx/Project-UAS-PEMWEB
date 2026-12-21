@@ -98,7 +98,7 @@ php artisan db:seed --class=AdditionalItemSeeder --no-interaction
 
 ## Pengujian
 
-Jalankan pengujian sesuai fitur yang diubah dari terminal kedua.
+Jalankan pengujian sesuai fitur yang diubah dari terminal kedua nya.
 
 ```bash
 vendor/bin/phpunit tests/Feature/CatalogTest.php
