@@ -7,6 +7,7 @@ use App\Http\Controllers\ItemController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RentalController;
+use App\Http\Controllers\ReturnRecordController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -39,6 +40,8 @@ Route::middleware('auth')->group(function () {
     Route::resource('items', ItemController::class)->only(['index', 'store', 'update', 'destroy'])->middleware('role:staf_gudang');
     Route::resource('rentals', RentalController::class)->only(['index', 'store', 'update', 'destroy'])
         ->middleware('role:superadmin,kasir,staf_gudang,penyewa');
+    Route::post('/rentals/{rental}/returns', [ReturnRecordController::class, 'store'])
+        ->middleware('role:superadmin,staf_gudang')->name('rentals.returns.store');
     Route::resource('payments', PaymentController::class)->only(['index', 'store', 'update', 'destroy'])
         ->middleware('role:superadmin,kasir,penyewa');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

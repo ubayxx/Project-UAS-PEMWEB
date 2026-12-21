@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Storage;
 
 class ReturnRecord extends Model
 {
@@ -30,5 +32,16 @@ class ReturnRecord extends Model
     public function checker(): BelongsTo
     {
         return $this->belongsTo(User::class, 'checked_by');
+    }
+
+    protected function conditionPhotoUrl(): Attribute
+    {
+        return Attribute::get(function (): ?string {
+            if ($this->condition_photo && Storage::disk('public')->exists($this->condition_photo)) {
+                return Storage::disk('public')->url($this->condition_photo);
+            }
+
+            return null;
+        });
     }
 }

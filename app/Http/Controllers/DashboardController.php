@@ -22,7 +22,12 @@ class DashboardController extends Controller
         $stats = match ($role) {
             'superadmin' => ['Pengguna' => User::count(), 'Barang' => Item::count(), 'Penyewaan' => Rental::count()],
             'kasir' => ['Menunggu verifikasi' => Payment::where('status', 'pending')->count(), 'Terverifikasi' => Payment::where('status', 'verified')->count()],
-            'staf_gudang' => ['Jenis barang' => Item::count(), 'Siap diambil' => Rental::where('status', 'approved')->count(), 'Sedang dipakai' => Rental::where('status', 'rented')->count()],
+            'staf_gudang' => [
+                'Jenis barang' => Item::count(),
+                'Siap diambil' => Rental::where('status', 'approved')->count(),
+                'Sedang dipakai' => Rental::where('status', 'rented')->count(),
+                'Terlambat kembali' => Rental::where('status', 'rented')->whereDate('end_date', '<', today())->count(),
+            ],
             default => ['Penyewaan saya' => (clone $rentals)->count(), 'Menunggu' => (clone $rentals)->where('status', 'pending')->count(), 'Sedang dipakai' => (clone $rentals)->where('status', 'rented')->count()],
         };
 

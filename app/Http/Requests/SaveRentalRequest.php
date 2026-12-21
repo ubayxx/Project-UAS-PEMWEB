@@ -33,6 +33,9 @@ class SaveRentalRequest extends FormRequest
         $canManage = $this->user()->hasAnyRole(['superadmin', 'staf_gudang']);
         $rental = $this->route('rental');
         $startRules = ['required', 'date_format:Y-m-d'];
+        $allowedStatuses = $rental instanceof Rental
+            ? ['pending', 'approved', 'rented', 'returned', 'cancelled', 'rejected']
+            : ['pending'];
 
         if (! $rental instanceof Rental || $this->input('start_date') !== $rental->start_date->format('Y-m-d')) {
             $startRules[] = 'after_or_equal:today';
@@ -43,7 +46,7 @@ class SaveRentalRequest extends FormRequest
             'start_date' => $startRules,
             'end_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:start_date'],
             'notes' => ['nullable', 'string', 'max:2000'],
-            'status' => $canManage ? ['required', Rule::in(['pending', 'approved', 'rented', 'returned', 'cancelled', 'rejected'])] : ['prohibited'],
+            'status' => $canManage ? ['required', Rule::in($allowedStatuses)] : ['prohibited'],
             'items' => ['required', 'array', 'min:1', 'max:30'],
             'items.*' => ['required', 'array:item_id,qty'],
             'items.*.item_id' => ['required', 'integer', 'distinct', 'exists:items,id'],

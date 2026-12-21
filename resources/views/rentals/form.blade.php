@@ -10,7 +10,7 @@
     if ($selectedItems === []) {
         $selectedItems = [['key' => 0, 'item_id' => '', 'qty' => 1]];
     }
-    $transitions = ['pending' => ['approved', 'cancelled', 'rejected'], 'approved' => ['rented', 'cancelled', 'rejected'], 'rented' => ['returned'], 'returned' => [], 'cancelled' => [], 'rejected' => []];
+    $transitions = ['pending' => ['approved', 'cancelled', 'rejected'], 'approved' => ['rented', 'cancelled', 'rejected'], 'rented' => [], 'returned' => [], 'cancelled' => [], 'rejected' => []];
     $availableStatuses = $record ? array_intersect_key($statuses, array_flip([$record->status, ...($transitions[$record->status] ?? [])])) : ['pending' => $statuses['pending']];
 @endphp
 <form method="POST" action="{{ $record ? route('rentals.update',$record) : route('rentals.store') }}" class="p-5 sm:p-7" x-data="{ rows: {{ Js::from($selectedItems) }}, nextKey: {{ count($selectedItems) }}, locked: {{ $locked ? 'true':'false' }} }">

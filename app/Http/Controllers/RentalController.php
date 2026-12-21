@@ -34,7 +34,7 @@ class RentalController extends Controller
         $request->validate(['q' => ['nullable', 'string', 'max:255'], 'status' => ['nullable', 'in:'.implode(',', array_keys(self::STATUSES))]]);
         $isRenter = ! $request->user()->hasAnyRole(['superadmin', 'kasir', 'staf_gudang']);
         $search = $request->string('q')->trim()->toString();
-        $records = Rental::with(['user', 'items.category', 'payment', 'returnRecord'])
+        $records = Rental::with(['user', 'items.category', 'payment', 'returnRecord.checker'])
             ->when($isRenter, fn (Builder $query): Builder => $query->where('user_id', $request->user()->id))
             ->when($search !== '', fn (Builder $query): Builder => $query->where(function (Builder $query) use ($search): void {
                 $query->where('code', 'like', '%'.$search.'%')
@@ -48,6 +48,7 @@ class RentalController extends Controller
             'items' => Item::with('category')->orderBy('name')->get(),
             'users' => $isRenter ? collect() : User::role('penyewa')->orderBy('name')->get(),
             'canManageRentals' => $request->user()->hasAnyRole(['superadmin', 'staf_gudang']),
+            'canManageReturns' => $request->user()->hasAnyRole(['superadmin', 'staf_gudang']),
             'canCreateRentals' => $request->user()->hasAnyRole(['superadmin', 'staf_gudang', 'penyewa']),
             'statuses' => self::STATUSES,
         ]);
@@ -111,11 +112,15 @@ class RentalController extends Controller
 
             $status = $canManage ? $data['status'] : 'pending';
 
+            if (! $rental->exists && $status !== 'pending') {
+                throw ValidationException::withMessages(['status' => 'Penyewaan baru harus berstatus menunggu.']);
+            }
+
             if ($rental->exists && $rental->status !== $status) {
                 $transitions = [
                     'pending' => ['approved', 'cancelled', 'rejected'],
                     'approved' => ['rented', 'cancelled', 'rejected'],
-                    'rented' => ['returned'],
+                    'rented' => [],
                     'returned' => [],
                     'cancelled' => [],
                     'rejected' => [],
