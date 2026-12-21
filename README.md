@@ -20,6 +20,8 @@ Data contoh berisi **44 pilihan sewa dalam 7 kategori**. Jumlah di tabel menghit
 
 Harga dan stok awal merupakan data contoh. Jika foto barang belum tersedia, [Item.php](app/Models/Item.php) memilih gambar kategori atau gambar pengganti dari [public/images](public/images).
 
+Penyewa dapat memberi rating 1–5 dan komentar setelah status penyewaan menjadi **Dikembalikan**. Setiap barang hanya dapat diulas satu kali untuk setiap penyewaan. Ringkasan rating tampil di kartu katalog dan halaman detail barang.
+
 ## Halaman dan hak akses
 
 | Pengguna | Halaman | Kegunaan |

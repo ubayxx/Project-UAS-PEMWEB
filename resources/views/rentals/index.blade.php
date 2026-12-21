@@ -48,7 +48,23 @@
             <div class="p-5 sm:p-7">
                 <div class="mb-6 flex items-start justify-between gap-3"><div><p class="eyebrow">Catatan penyewaan</p><h2 class="section-title text-2xl">{{ $record->code }}</h2></div><button type="button" class="btn-secondary" x-on:click="$dispatch('close')">Tutup</button></div>
                 <div class="ticket mb-6 bg-stone-100 p-5 dark:bg-stone-800"><div class="flex flex-wrap items-center justify-between gap-3"><p class="font-semibold">{{ $record->user->name }}</p><x-status-badge :status="$record->status" /></div><div class="mt-4 flex items-center gap-5"><div class="shrink-0 bg-white p-2" aria-label="Kode QR penyewaan {{ $record->code }}">{!! QrCode::format('svg')->size(88)->margin(1)->generate($record->code) !!}</div><p class="muted">Tunjukkan kode ini ke staf saat mengambil perlengkapan.</p></div><p class="muted mt-3">{{ $record->start_date->format('d M Y') }} sampai {{ $record->end_date->format('d M Y') }}</p></div>
-                <ul class="divide-y divide-stone-200 dark:divide-stone-700">@foreach($record->items as $item)<li class="flex justify-between gap-4 py-3"><span>{{ $item->pivot->qty }} × {{ $item->name }}<small class="muted block">Rp{{ number_format($item->pivot->price_per_day,0,',','.') }} / hari</small></span><strong>Rp{{ number_format($item->pivot->subtotal,0,',','.') }}</strong></li>@endforeach</ul>
+                <ul class="divide-y divide-stone-200 dark:divide-stone-700">
+                    @foreach($record->items as $item)
+                        <li class="flex flex-wrap items-center justify-between gap-4 py-3">
+                            <span>{{ $item->pivot->qty }} × {{ $item->name }}<small class="muted block">Rp{{ number_format($item->pivot->price_per_day,0,',','.') }} / hari</small></span>
+                            <div class="flex items-center gap-3">
+                                <strong>Rp{{ number_format($item->pivot->subtotal,0,',','.') }}</strong>
+                                @if($record->status === 'returned' && auth()->user()->hasRole('penyewa') && auth()->id() === $record->user_id)
+                                    @if($record->reviews->contains('item_id', $item->id))
+                                        <span class="muted text-xs">Sudah diulas</span>
+                                    @else
+                                        <a class="text-link text-sm" href="{{ route('item-reviews.create', [$record, $item]) }}">Beri ulasan</a>
+                                    @endif
+                                @endif
+                            </div>
+                        </li>
+                    @endforeach
+                </ul>
                 <div class="mt-4 flex justify-between gap-4 border-t border-stone-300 pt-4 text-lg dark:border-stone-600"><span>Total sewa</span><strong>Rp{{ number_format($record->total_price,0,',','.') }}</strong></div>
                 @if($record->notes)<p class="muted mt-5 whitespace-pre-line">{{ $record->notes }}</p>@endif
                 @if($record->payment)<div class="mt-5 flex flex-wrap items-center gap-3"><span class="muted text-sm">Pembayaran</span><x-status-badge :status="$record->payment->status" /></div>

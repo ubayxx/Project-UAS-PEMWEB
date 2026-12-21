@@ -34,7 +34,7 @@ class RentalController extends Controller
         $request->validate(['q' => ['nullable', 'string', 'max:255'], 'status' => ['nullable', 'in:'.implode(',', array_keys(self::STATUSES))]]);
         $isRenter = ! $request->user()->hasAnyRole(['superadmin', 'kasir', 'staf_gudang']);
         $search = $request->string('q')->trim()->toString();
-        $records = Rental::with(['user', 'items.category', 'payment', 'returnRecord'])
+        $records = Rental::with(['user', 'items.category', 'payment', 'returnRecord', 'reviews'])
             ->when($isRenter, fn (Builder $query): Builder => $query->where('user_id', $request->user()->id))
             ->when($search !== '', fn (Builder $query): Builder => $query->where(function (Builder $query) use ($search): void {
                 $query->where('code', 'like', '%'.$search.'%')
