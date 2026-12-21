@@ -2,7 +2,7 @@
     <form method="POST" action="{{ route('register') }}" class="space-y-5">
         @csrf
         <x-field name="name" label="Nama lengkap" :value="old('name')" required autofocus autocomplete="name" />
-        <x-field name="username" label="Username" :value="old('username')" required autocomplete="username" />
+        <x-field name="username" label="Username" :value="old('username')" required autocomplete="username" hint="Gunakan huruf kecil, angka, tanda hubung (-), atau garis bawah (_); tanpa #." />
         <x-field name="email" label="Email" type="email" :value="old('email')" required autocomplete="email" />
         <x-field name="phone" label="Nomor telepon" type="tel" :value="old('phone')" required autocomplete="tel" />
         <x-field name="password" label="Kata sandi" type="password" required autocomplete="new-password" hint="Gunakan sedikitnya 8 karakter." />
