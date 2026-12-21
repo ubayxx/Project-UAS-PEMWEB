@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Rental extends Model
 {
@@ -39,5 +40,10 @@ class Rental extends Model
     public function returnRecord(): HasOne
     {
         return $this->hasOne(ReturnRecord::class);
+    }
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(ItemReview::class);
     }
 }
