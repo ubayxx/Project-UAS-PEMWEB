@@ -24,6 +24,33 @@ class CatalogTest extends TestCase
         $this->get(route('catalog.show', $item))->assertOk()->assertSee('Tenda Rinjani')->assertSee('images/item-placeholder.jpg');
     }
 
+    public function test_catalog_uses_product_photo_when_no_uploaded_photo_exists(): void
+    {
+        Storage::fake('public');
+        Item::factory()->create(['name' => 'Bantal Tiup', 'image' => 'missing.jpg']);
+
+        $this->get(route('catalog.index'))->assertOk()
+            ->assertSee('images/products/bantal-tiup.jpg');
+    }
+
+    public function test_catalog_cards_do_not_show_the_illustration_badge(): void
+    {
+        Item::factory()->create(['name' => 'Bantal Tiup']);
+
+        $this->get(route('catalog.index'))->assertOk()
+            ->assertDontSee('Foto ilustrasi');
+    }
+
+    public function test_uploaded_photo_takes_precedence_over_product_photo(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('bantal-tiup.jpg', 'photo');
+        $item = Item::factory()->create(['name' => 'Bantal Tiup', 'image' => 'bantal-tiup.jpg']);
+
+        $this->get(route('catalog.show', $item))->assertOk()
+            ->assertSee('/storage/bantal-tiup.jpg');
+    }
+
     public function test_search_and_category_filters_are_combined_and_retained_in_pagination(): void
     {
         $category = Category::factory()->create(['slug' => 'tenda']);

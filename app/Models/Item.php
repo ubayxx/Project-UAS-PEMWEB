@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class Item extends Model
 {
@@ -54,6 +55,12 @@ class Item extends Model
         return Attribute::get(function (): string {
             if ($this->image && Storage::disk('public')->exists($this->image)) {
                 return Storage::disk('public')->url($this->image);
+            }
+
+            $productPhoto = 'images/products/'.Str::slug($this->name).'.jpg';
+
+            if (is_file(public_path($productPhoto))) {
+                return asset($productPhoto);
             }
 
             $categorySlug = $this->relationLoaded('category') ? $this->category?->slug : null;
